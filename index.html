@@ -104,6 +104,12 @@ th{font-weight:600;color:var(--muted);font-size:.82rem}
 td.g{font-family:var(--f-greek);font-size:1.7rem;line-height:1;white-space:nowrap}
 td.g small{font-size:.62em;color:var(--muted);margin-left:.25em}
 td.gw{font-family:var(--f-greek);font-size:1.3rem;white-space:nowrap}
+td.said{white-space:nowrap}
+.hear{appearance:none;display:inline-grid;place-items:center;width:2.2rem;height:2.2rem;padding:0;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--accent);cursor:pointer;vertical-align:middle}
+.hear svg{width:1.15rem;height:1.15rem;fill:currentColor}
+.gk[data-hear]{cursor:pointer;text-decoration:underline dotted var(--muted) 1px;text-underline-offset:.22em}
+.unit-head .gk[data-hear]{text-decoration:none}
+.hearline{display:flex;align-items:center;gap:.6rem;font-family:var(--f-ui)}
 
 .progress{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin:.2rem 0 1.6rem}
 .progress span{display:block;height:100%;background:var(--accent);transition:width .25s ease}
@@ -172,6 +178,7 @@ input.latin:focus{outline:none;border-color:var(--accent)}
 </header>
 <main class="wrap" id="app"></main>
 
+<script src="audio/index.js"></script>
 <script>
 "use strict";
 
@@ -183,10 +190,78 @@ const $$ = (sel, el = document) => [...el.querySelectorAll(sel)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const GREEK_RUN = /[\u0370-\u03FF\u1F00-\u1FFF][\u0370-\u03FF\u1F00-\u1FFF\u0300-\u036F]*/g;
 // Wrap runs of Greek in author-written prose so they get the Greek font and lang tag.
-const P = html => html.replace(GREEK_RUN, m => `<span class="gk" lang="grc">${m}</span>`);
+const P = html => html.replace(GREEK_RUN, m => `<span class="gk" lang="grc"${hearAttr(m)}>${m}</span>`);
 const wrapGreek = P;
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const pick = a => a[Math.floor(Math.random() * a.length)];
+
+/* PRON-START: Erasmian pronunciation. tools/build-audio.js loads this block, so keep it self-contained.
+   Each entry is [respelling, eSpeak phoneme]. */
+const PRON_V = { α: ["a", "a"], ε: ["e", "E"], η: ["ē", "e:"], ι: ["i", "i"], ο: ["o", "O"], ω: ["ō", "o:"], υ: ["y", "y"] };
+const PRON_D = { αι: ["ai", "aI"], ει: ["ei", "eI"], οι: ["oi", "OI"], υι: ["ui", "wi:"], αυ: ["au", "aU"], ευ: ["eu", "EU"], ηυ: ["ēu", "e:w"], ου: ["ou", "u:"] };
+const PRON_C = { β: ["b", "b"], γ: ["g", "g"], δ: ["d", "d"], ζ: ["zd", "zd"], θ: ["th", "T"], κ: ["k", "k"], λ: ["l", "l"], μ: ["m", "m"], ν: ["n", "n"], ξ: ["x", "ks"], π: ["p", "p"], ρ: ["r", "r"], σ: ["s", "s"], τ: ["t", "t"], φ: ["ph", "f"], χ: ["ch", "x"], ψ: ["ps", "ps"] };
+// [English name, Greek name]. The audio says the Greek name.
+const LETTER_GK = { α: ["alpha", "ἄλφα"], β: ["beta", "βῆτα"], γ: ["gamma", "γάμμα"], δ: ["delta", "δέλτα"], ε: ["epsilon", "ἒ ψιλόν"], ζ: ["zeta", "ζῆτα"], η: ["eta", "ἦτα"], θ: ["theta", "θῆτα"], ι: ["iota", "ἰῶτα"], κ: ["kappa", "κάππα"], λ: ["lambda", "λάμβδα"], μ: ["mu", "μῦ"], ν: ["nu", "νῦ"], ξ: ["xi", "ξῖ"], ο: ["omicron", "ὂ μικρόν"], π: ["pi", "πῖ"], ρ: ["rho", "ῥῶ"], σ: ["sigma", "σίγμα"], τ: ["tau", "ταῦ"], υ: ["upsilon", "ὖ ψιλόν"], φ: ["phi", "φῖ"], χ: ["chi", "χῖ"], ψ: ["psi", "ψῖ"], ω: ["omega", "ὦ μέγα"] };
+function pronWord(word) {
+  const d = word.normalize("NFD").toLowerCase().replace(/ς/g, "σ");
+  const units = [];
+  for (const ch of d) {
+    if (/[̀-ͯ]/.test(ch)) { if (units.length) units[units.length - 1].m += ch; }
+    else if (PRON_V[ch] || PRON_C[ch]) units.push({ b: ch, m: "" });
+  }
+  const segs = [];
+  for (let i = 0; i < units.length; i++) {
+    const u = units[i], n = units[i + 1];
+    if (PRON_V[u.b]) {
+      const pair = n && PRON_D[u.b + n.b];
+      // A mark on the first vowel, or a diaeresis on the second, means two separate vowels.
+      if (pair && !/[̀́͂̓̔̈ͅ]/.test(u.m) && !n.m.includes("̈")) { segs.push({ v: true, tr: pair[0], ph: pair[1], m: n.m }); i++; }
+      else segs.push({ v: true, tr: PRON_V[u.b][0], ph: PRON_V[u.b][1] + (/[͂̄]/.test(u.m) && "αιυ".includes(u.b) ? ":" : ""), m: u.m });
+    } else if (u.b === "γ" && n && "γκξχ".includes(n.b)) segs.push({ tr: "n", ph: "N", b: "ν" });
+    else segs.push({ tr: u.b === "ρ" && u.m.includes("̔") ? "rh" : PRON_C[u.b][0], ph: PRON_C[u.b][1], b: u.b });
+  }
+  const nuc = segs.map((s, i) => s.v ? i : -1).filter(i => i >= 0);
+  if (!nuc.length) return null;
+  const syl = nuc.map(ix => ({ on: [], nu: segs[ix], co: [] }));
+  syl[0].on.push(...segs.slice(0, nuc[0]));
+  for (let k = 0; k < nuc.length; k++) {
+    const last = k + 1 === nuc.length, cl = segs.slice(nuc[k] + 1, last ? segs.length : nuc[k + 1]);
+    if (last) syl[k].co.push(...cl);
+    else if (cl.length === 2 && "βγδπτκφθχ".includes(cl[0].b) && "λρ".includes(cl[1].b)) syl[k + 1].on.push(...cl);
+    else if (cl.length > 1) { syl[k].co.push(cl[0]); syl[k + 1].on.push(...cl.slice(1)); }
+    else syl[k + 1].on.push(...cl);
+  }
+  const parts = syl.map(s => {
+    const stress = /[̀́͂]/.test(s.nu.m), h = s.nu.m.includes("̔") ? "h" : "";
+    const tr = h + s.on.map(c => c.tr).join("") + s.nu.tr + s.co.map(c => c.tr).join("");
+    return { tr: stress && syl.length > 1 ? tr.toUpperCase() : tr,
+      key: tr.replace(/ē/g, "ee").replace(/ō/g, "oo") + (stress ? "1" : ""),
+      ph: h + s.on.map(c => c.ph).join("") + (stress ? "'" : "") + s.nu.ph + s.co.map(c => c.ph).join("") };
+  });
+  return { respell: parts.map(x => x.tr).join("-"), key: parts.map(x => x.key).join("-"), ph: parts.map(x => x.ph).join("") };
+}
+// Any Greek text: { respell: "LO-gos", key: audio file stem, ph: one eSpeak phoneme string per word }.
+function pronounce(text) {
+  const ws = text.split(/[^Ͱ-Ͽἀ-῿̀-ͯ]+/).map(pronWord).filter(Boolean);
+  return ws.length ? { respell: ws.map(w => w.respell).join(" "), key: ws.map(w => w.key).join("_"), ph: ws.map(w => w.ph) } : null;
+}
+function hearKey(text) {
+  const t = text.normalize("NFC").replace(/[;·]/g, "").trim();
+  const L = LETTER_GK[t.toLowerCase().replace("ς", "σ")];
+  if (L) return "letter-" + L[0];
+  const p = pronounce(t);
+  return p ? p.key : null;
+}
+/* PRON-END */
+
+// Audio clips are optional: audio/index.js lists the ones that exist.
+const HEARABLE = new Set(window.GREEK_AUDIO || []);
+let hearAudio = null;
+function hearPlay(key) { try { if (hearAudio) hearAudio.pause(); hearAudio = new Audio("audio/" + key + ".mp3"); hearAudio.play().catch(() => {}); } catch (e) {} }
+const hearAttr = t => { const k = hearKey(t); return k && HEARABLE.has(k) ? ` data-hear="${k}"` : ""; };
+const hearBtn = t => { const a = hearAttr(t); return a ? `<button type="button" class="hear"${a} aria-label="Hear ${esc(t)}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4zm11.5 3a3.5 3.5 0 0 0-2-3.2v6.4a3.5 3.5 0 0 0 2-3.2zm-2-7.7v2.1a6 6 0 0 1 0 11.2v2.1a8 8 0 0 0 0-15.4z"/></svg></button>` : ""; };
+document.addEventListener("click", e => { const h = e.target.closest("[data-hear]"); if (h) hearPlay(h.dataset.hear); });
+
 const dotted = id => id.replace("-", ".");
 const DAY = 86400000;
 function dayStart(t = Date.now()) { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); }
@@ -312,16 +387,16 @@ const itemsFor = lessonId => Object.values(ITEMS).filter(it => it.lesson === les
    ========================================================= */
 function letterTable(filter) {
   const rows = LETTERS.filter(filter).map(([g, cap, name, tr, sound]) =>
-    `<tr><td class="g" lang="grc">${g === "σ" ? "σ ς" : g}<small>${cap}</small></td><td>${name}</td><td>${tr}</td><td>${esc(sound)}</td></tr>`).join("");
-  return `<div class="tbl-wrap"><table><thead><tr><th>Letter</th><th>Name</th><th>Written</th><th>Sounds like</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+    `<tr><td class="g" lang="grc">${g === "σ" ? "σ ς" : g}<small>${cap}</small></td><td>${name}</td><td>${tr}</td><td>${esc(sound)}</td>${HEARABLE.size ? `<td>${hearBtn(g)}</td>` : ""}</tr>`).join("");
+  return `<div class="tbl-wrap"><table><thead><tr><th>Letter</th><th>Name</th><th>Written</th><th>Sounds like</th>${HEARABLE.size ? "<th>Hear</th>" : ""}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function diphTable(list, head = "Pair") {
-  const rows = list.map(([g, tr, sound]) => `<tr><td class="g" lang="grc">${g}</td><td>${tr}</td><td>${wrapGreek(esc(sound))}</td></tr>`).join("");
-  return `<div class="tbl-wrap"><table><thead><tr><th>${head}</th><th>Written</th><th>Sounds like</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+  const rows = list.map(([g, tr, sound]) => `<tr><td class="g" lang="grc">${g}</td><td>${tr}</td><td>${wrapGreek(esc(sound))}</td>${HEARABLE.size ? `<td>${hearBtn(g)}</td>` : ""}</tr>`).join("");
+  return `<div class="tbl-wrap"><table><thead><tr><th>${head}</th><th>Written</th><th>Sounds like</th>${HEARABLE.size ? "<th>Hear</th>" : ""}</tr></thead><tbody>${rows}</tbody></table></div>`;
 }
 function wordTable(lessonId) {
-  const rows = WORDS.filter(w => w[3] === lessonId).map(([g, tr, gloss]) => `<tr><td class="gw" lang="grc">${g}</td><td>${tr}</td><td>${esc(gloss)}</td></tr>`).join("");
-  return `<details><summary>Word list</summary><div class="tbl-wrap"><table><thead><tr><th>Greek</th><th>Written</th><th>Meaning</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
+  const rows = WORDS.filter(w => w[3] === lessonId).map(([g, tr, gloss]) => `<tr><td class="gw" lang="grc">${g}</td><td>${tr}</td><td class="said">${esc(pronounce(g).respell)} ${hearBtn(g)}</td><td>${esc(gloss)}</td></tr>`).join("");
+  return `<details><summary>Word list</summary><div class="tbl-wrap"><table><thead><tr><th>Greek</th><th>Written</th><th>Said</th><th>Meaning</th></tr></thead><tbody>${rows}</tbody></table></div></details>`;
 }
 
 /* =========================================================
@@ -335,7 +410,8 @@ const LESSONS = [
     <p>Two of these vowels are always short: ε (epsilon) and ο (omicron). The other two, α and ι, can be long or short. You will not need to tell which for some time.</p>
     <h3>About pronunciation</h3>
     <p>This course uses the Erasmian pronunciation, the convention in most English-speaking classrooms and the one most teachers and commentaries assume. It does not reconstruct exactly how Plato sounded. Its job is to give every letter a distinct sound so you can hold words in your head.</p>
-    <p>Say each sound aloud as you practice. At this stage, reading aloud is the most useful single habit.</p>`) },
+    <p>Say each sound aloud as you practice. At this stage, reading aloud is the most useful single habit.</p>
+    <p>Where you see a round speaker button or a dotted underline, tap to hear the Greek. The voice is a speech synthesizer using this course’s sound values, so it sounds mechanical. Use it to check your reading, not as a model of style.</p>`) },
 
   { id: "0-2", title: "Eight false friends", body: () =>
     P(`<p>These eight letters look like English letters but stand for something else. Most early misreadings come from this group, so it gets its own lesson.</p>`) +
@@ -699,10 +775,12 @@ function runDrill(root, ids, mode, onFinish) {
     const p = pct(), bar = $(".progress", root);
     bar.setAttribute("aria-valuenow", p);
     $("span", bar).style.width = p + "%";
+    const it = ITEMS[cur.id], hg = it.g || it.show || "", hb = hearBtn(hg), hp = hb && it.kind !== "letter" ? pronounce(hg) : null;
     $("#fb", root).innerHTML = `<div class="fb ${ok ? "good" : "bad"}">
         <p class="verdict">${ok ? "Correct." : "Not quite."}${lead ? " " + wrapGreek(esc(lead)) : ""}</p>
         ${note ? `<p>${wrapGreek(esc(note))}</p>` : ""}
         <p>${wrapGreek(esc(cur.ex.explain))}</p>
+        ${hb ? `<p class="hearline">${hb}<span>${hp ? esc(hp.respell) : "Hear it"}</span></p>` : ""}
       </div>
       <button class="btn primary block" id="cont" type="button">Continue</button>`;
     const c = $("#cont", root);
