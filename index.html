@@ -195,15 +195,34 @@ const wrapGreek = P;
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 const pick = a => a[Math.floor(Math.random() * a.length)];
 
-/* PRON-START: Erasmian pronunciation. tools/build-audio.js loads this block, so keep it self-contained.
-   Each entry is [respelling, eSpeak phoneme]. */
-const PRON_V = { α: ["a", "a"], ε: ["e", "E"], η: ["ē", "e:"], ι: ["i", "i"], ο: ["o", "O"], ω: ["ō", "o:"], υ: ["y", "y"] };
-const PRON_D = { αι: ["ai", "aI"], ει: ["ei", "eI"], οι: ["oi", "OI"], υι: ["ui", "wi:"], αυ: ["au", "aU"], ευ: ["eu", "EU"], ηυ: ["ēu", "e:w"], ου: ["ou", "u:"] };
-const PRON_C = { β: ["b", "b"], γ: ["g", "g"], δ: ["d", "d"], ζ: ["zd", "zd"], θ: ["th", "T"], κ: ["k", "k"], λ: ["l", "l"], μ: ["m", "m"], ν: ["n", "n"], ξ: ["x", "ks"], π: ["p", "p"], ρ: ["r", "r"], σ: ["s", "s"], τ: ["t", "t"], φ: ["ph", "f"], χ: ["ch", "x"], ψ: ["ps", "ps"] };
+/* PRON-START: Reconstructed Attic pronunciation (W. S. Allen, Vox Graeca), as spoken in classical Athens (5th to 4th century BC).
+   tools/build-audio.js loads this block, so keep it self-contained.
+   Each entry is [respelling, IPA]. The IPA, with the pitch of each vowel, drives tools/build-audio. */
+const PRON_V = { α: ["a", "a"], ε: ["e", "e"], η: ["ē", "ɛː"], ι: ["i", "i"], ο: ["o", "o"], ω: ["ō", "ɔː"], υ: ["y", "y"] };
+const PRON_LONG = { α: ["ā", "aː"], ι: ["ī", "iː"], υ: ["ȳ", "yː"] };
+const PRON_D = { αι: ["ai", "ai"], ει: ["ei", "eː"], οι: ["oi", "oi"], υι: ["yi", "yi"], αυ: ["au", "au"], ευ: ["eu", "eu"], ηυ: ["ēu", "ɛːu"], ου: ["ou", "uː"] };
+// Iota subscript: in classical Attic the iota was still pronounced, after a long vowel.
+const PRON_SUB = { α: ["āi", "aːi"], η: ["ēi", "ɛːi"], ω: ["ōi", "ɔːi"] };
+const PRON_C = { β: ["b", "b"], γ: ["g", "ɡ"], δ: ["d", "d"], ζ: ["zd", "zd"], θ: ["tʰ", "tʰ"], κ: ["k", "k"], λ: ["l", "l"], μ: ["m", "m"], ν: ["n", "n"], ξ: ["ks", "ks"], π: ["p", "p"], ρ: ["r", "r"], σ: ["s", "s"], τ: ["t", "t"], φ: ["pʰ", "pʰ"], χ: ["kʰ", "kʰ"], ψ: ["ps", "ps"] };
+// α, ι and υ can be long or short, and the spelling does not say which. A circumflex or iota subscript
+// shows length; for everything else, words in the course with a long α, ι or υ are listed here with a macron.
+const PRON_LEN = { ψυχή: "ψῡχή", σοφία: "σοφίᾱ", φιλοσοφία: "φιλοσοφίᾱ", ἰδέα: "ἰδέᾱ", ἀπορία: "ἀπορίᾱ", εὐδαιμονία: "εὐδαιμονίᾱ",
+  μίμησις: "μῑ́μησις", πολίτης: "πολῑ́της", ψιλόν: "ψῑλόν", μικρόν: "μῑκρόν", ἡμέρα: "ἡμέρᾱ", χώρα: "χώρᾱ", ἀγορά: "ἀγορᾱ́" };
 // [English name, Greek name]. The audio says the Greek name.
 const LETTER_GK = { α: ["alpha", "ἄλφα"], β: ["beta", "βῆτα"], γ: ["gamma", "γάμμα"], δ: ["delta", "δέλτα"], ε: ["epsilon", "ἒ ψιλόν"], ζ: ["zeta", "ζῆτα"], η: ["eta", "ἦτα"], θ: ["theta", "θῆτα"], ι: ["iota", "ἰῶτα"], κ: ["kappa", "κάππα"], λ: ["lambda", "λάμβδα"], μ: ["mu", "μῦ"], ν: ["nu", "νῦ"], ξ: ["xi", "ξῖ"], ο: ["omicron", "ὂ μικρόν"], π: ["pi", "πῖ"], ρ: ["rho", "ῥῶ"], σ: ["sigma", "σίγμα"], τ: ["tau", "ταῦ"], υ: ["upsilon", "ὖ ψιλόν"], φ: ["phi", "φῖ"], χ: ["chi", "χῖ"], ψ: ["psi", "ψῖ"], ω: ["omega", "ὦ μέγα"] };
+const PRON_ASCII = { ā: "aa", ē: "ee", ī: "ii", ō: "oo", ȳ: "yy", ʰ: "h" };
 function pronWord(word) {
-  const d = word.normalize("NFD").toLowerCase().replace(/ς/g, "σ");
+  const nfc = word.normalize("NFC"), bare = nfc.toLowerCase().replace(/ς/g, "σ").normalize("NFD").replace(/[̀́͂]/g, "").normalize("NFC");
+  // Look the word up with and without its accent, so ἀρετὴ and ἀρετή both find an entry.
+  let src = PRON_LEN[nfc.toLowerCase()] || PRON_LEN[bare] || nfc;
+  if (src !== nfc && PRON_LEN[bare] && !PRON_LEN[nfc.toLowerCase()]) {
+    // Copy the macrons from the entry onto the word as written (keeps a grave or a capital).
+    const want = [...PRON_LEN[bare].normalize("NFD")], mac = new Set();
+    let n = -1; for (const ch of want) { if (/[̄]/.test(ch)) mac.add(n); else if (!/[̀-ͯ]/.test(ch)) n++; }
+    let out = "", k = -1; for (const ch of nfc.normalize("NFD")) { out += ch; if (!/[̀-ͯ]/.test(ch)) { k++; if (mac.has(k)) out += "̄"; } }
+    src = out;
+  }
+  const d = src.normalize("NFD").toLowerCase().replace(/ς/g, "σ");
   const units = [];
   for (const ch of d) {
     if (/[̀-ͯ]/.test(ch)) { if (units.length) units[units.length - 1].m += ch; }
@@ -215,10 +234,18 @@ function pronWord(word) {
     if (PRON_V[u.b]) {
       const pair = n && PRON_D[u.b + n.b];
       // A mark on the first vowel, or a diaeresis on the second, means two separate vowels.
-      if (pair && !/[̀́͂̓̔̈ͅ]/.test(u.m) && !n.m.includes("̈")) { segs.push({ v: true, tr: pair[0], ph: pair[1], m: n.m }); i++; }
-      else segs.push({ v: true, tr: PRON_V[u.b][0], ph: PRON_V[u.b][1] + (/[͂̄]/.test(u.m) && "αιυ".includes(u.b) ? ":" : ""), m: u.m });
-    } else if (u.b === "γ" && n && "γκξχ".includes(n.b)) segs.push({ tr: "n", ph: "N", b: "ν" });
-    else segs.push({ tr: u.b === "ρ" && u.m.includes("̔") ? "rh" : PRON_C[u.b][0], ph: PRON_C[u.b][1], b: u.b });
+      if (pair && !/[̀́͂̓̔̈ͅ]/.test(u.m) && !n.m.includes("̈")) { segs.push({ v: true, tr: pair[0], ph: pair[1], m: n.m }); i++; }
+      else if (u.m.includes("ͅ") && PRON_SUB[u.b]) segs.push({ v: true, tr: PRON_SUB[u.b][0], ph: PRON_SUB[u.b][1], m: u.m });
+      else {
+        const long = /[͂̄]/.test(u.m) && PRON_LONG[u.b], e = long || PRON_V[u.b];
+        segs.push({ v: true, tr: e[0], ph: e[1], m: u.m });
+      }
+    } else if (u.b === "γ" && n && "γκξχ".includes(n.b)) segs.push({ tr: "n", ph: "ŋ", b: "ν" });
+    // σ is voiced before a voiced consonant: κόσμος is kozmos.
+    else if (u.b === "σ" && n && "βγδμ".includes(n.b)) segs.push({ tr: "z", ph: "z", b: "σ" });
+    // Initial ῥ is a voiceless r.
+    else if (u.b === "ρ" && u.m.includes("̔")) segs.push({ tr: "rh", ph: "r̥", b: "ρ" });
+    else segs.push({ tr: PRON_C[u.b][0], ph: PRON_C[u.b][1], b: u.b });
   }
   const nuc = segs.map((s, i) => s.v ? i : -1).filter(i => i >= 0);
   if (!nuc.length) return null;
@@ -231,22 +258,33 @@ function pronWord(word) {
     else if (cl.length > 1) { syl[k].co.push(cl[0]); syl[k + 1].on.push(...cl.slice(1)); }
     else syl[k + 1].on.push(...cl);
   }
+  const phones = ph => ph.match(/.[ːʰ̥]*/gu);
   const parts = syl.map(s => {
-    const stress = /[̀́͂]/.test(s.nu.m), h = s.nu.m.includes("̔") ? "h" : "";
+    const m = s.nu.m, acute = /́/.test(m), circ = /͂/.test(m);
+    const h = m.includes("̔") ? "h" : "";
     const tr = h + s.on.map(c => c.tr).join("") + s.nu.tr + s.co.map(c => c.tr).join("");
-    return { tr: stress && syl.length > 1 ? tr.toUpperCase() : tr,
-      key: tr.replace(/ē/g, "ee").replace(/ō/g, "oo") + (stress ? "1" : ""),
-      ph: h + s.on.map(c => c.ph).join("") + (stress ? "'" : "") + s.nu.ph + s.co.map(c => c.ph).join("") };
+    // Pitch, as morae: a long vowel or diphthong has two, a short vowel one. The acute raises the last mora
+    // of its vowel (a short vowel is simply high; a long one rises), the circumflex the first (a rise and fall
+    // on one long syllable). A grave, an acute before another word, is not raised.
+    const mor = phones(s.nu.ph).flatMap(p => p.includes("ː") ? [p[0], p[0]] : [p]);
+    const lv = mor.map(() => "L");
+    if (acute) lv[lv.length - 1] = "H"; else if (circ) lv[0] = "H";
+    // Long vowels that carry no accent stay one phone, so they are not split in two.
+    const nu = acute || circ ? mor.map((p, i) => [p, lv[i]]) : phones(s.nu.ph).map(p => [p, "L"]);
+    const accent = acute ? "1" : circ ? "2" : "";
+    return { tr: (acute || circ) && syl.length > 1 ? tr.toUpperCase() : tr,
+      key: [...tr].map(c => PRON_ASCII[c] || c).join("") + accent,
+      units: [...(h ? [["h", ""]] : []), ...s.on.flatMap(c => phones(c.ph)).map(p => [p, ""]), ...nu, ...s.co.flatMap(c => phones(c.ph)).map(p => [p, ""])] };
   });
-  return { respell: parts.map(x => x.tr).join("-"), key: parts.map(x => x.key).join("-"), ph: parts.map(x => x.ph).join("") };
+  return { respell: parts.map(x => x.tr).join("-"), key: parts.map(x => x.key).join("-"), units: parts.flatMap(x => x.units) };
 }
-// Any Greek text: { respell: "LO-gos", key: audio file stem, ph: one eSpeak phoneme string per word }.
+// Any Greek text: { respell: "LO-gos", key: audio file stem, units: per word, a list of [IPA phone, pitch "H" / "L" / ""] }.
 function pronounce(text) {
   const ws = text.split(/[^Ͱ-Ͽἀ-῿̀-ͯ]+/).map(pronWord).filter(Boolean);
-  return ws.length ? { respell: ws.map(w => w.respell).join(" "), key: ws.map(w => w.key).join("_"), ph: ws.map(w => w.ph) } : null;
+  return ws.length ? { respell: ws.map(w => w.respell).join(" "), key: ws.map(w => w.key).join("_"), units: ws.map(w => w.units) } : null;
 }
 function hearKey(text) {
-  const t = text.normalize("NFC").replace(/[;·]/g, "").trim();
+  const t = text.normalize("NFC").replace(/[;·]/g, "").trim();
   const L = LETTER_GK[t.toLowerCase().replace("ς", "σ")];
   if (L) return "letter-" + L[0];
   const p = pronounce(t);
@@ -279,30 +317,30 @@ function fmtDate(ts) {
    ========================================================= */
 // [lower, capital, name, transliteration, sound, lesson, note]
 const LETTERS = [
-  ["α", "Α", "alpha", "a", "a as in “father”", "0-1", ""],
+  ["α", "Α", "alpha", "a", "a as in “father”, held long or said short", "0-1", ""],
   ["β", "Β", "beta", "b", "b as in “bed”", "0-1", ""],
   ["γ", "Γ", "gamma", "g", "g as in “go”, never as in “gem”", "0-2", "It looks like y but is g. Before γ, κ, ξ or χ it sounds n: ἄγγελος is angelos."],
   ["δ", "Δ", "delta", "d", "d as in “dog”", "0-3", ""],
-  ["ε", "Ε", "epsilon", "e", "e as in “get”, always short", "0-1", ""],
+  ["ε", "Ε", "epsilon", "e", "e as in “pet”, always short", "0-1", ""],
   ["ζ", "Ζ", "zeta", "z", "zd as in “wisdom”", "0-3", "One letter, two sounds."],
-  ["η", "Η", "eta", "ē", "e as in “they”, held long", "0-2", "It looks like n but is a vowel, long e."],
-  ["θ", "Θ", "theta", "th", "th as in “thin”", "0-3", ""],
-  ["ι", "Ι", "iota", "i", "i as in “machine” (long) or “bit” (short)", "0-1", ""],
-  ["κ", "Κ", "kappa", "k", "k as in “kit”", "0-1", ""],
+  ["η", "Η", "eta", "ē", "a long open e, like the vowel of “air” or French “fête”", "0-2", "It looks like n but is a vowel, a long e."],
+  ["θ", "Θ", "theta", "th", "t with a puff of breath, as in “top” (never as in “thin”)", "0-3", "τ is a plain t without the puff, as in “stop”."],
+  ["ι", "Ι", "iota", "i", "i as in “machine”, held long or said short", "0-1", ""],
+  ["κ", "Κ", "kappa", "k", "k as in “skit”, without a puff of breath", "0-1", ""],
   ["λ", "Λ", "lambda", "l", "l as in “let”", "0-3", ""],
   ["μ", "Μ", "mu", "m", "m as in “man”", "0-2", "It looks like u but is m."],
   ["ν", "Ν", "nu", "n", "n as in “net”", "0-2", "It looks like v but is n."],
   ["ξ", "Ξ", "xi", "x", "x as in “axe” (ks)", "0-3", "One letter, two sounds."],
-  ["ο", "Ο", "omicron", "o", "o as in “got”, always short", "0-1", ""],
-  ["π", "Π", "pi", "p", "p as in “pet”", "0-3", ""],
-  ["ρ", "Ρ", "rho", "r", "r, lightly rolled", "0-2", "It looks like p but is r."],
-  ["σ", "Σ", "sigma", "s", "s as in “sit”", "0-3", "At the end of a word it is written ς: σοφός."],
-  ["τ", "Τ", "tau", "t", "t as in “top”", "0-1", ""],
+  ["ο", "Ο", "omicron", "o", "o as in French “mot”, always short", "0-1", ""],
+  ["π", "Π", "pi", "p", "p as in “spot”, without a puff of breath", "0-3", ""],
+  ["ρ", "Ρ", "rho", "r", "r, rolled as in Italian", "0-2", "It looks like p but is r."],
+  ["σ", "Σ", "sigma", "s", "s as in “sit”; z before β, γ, δ, μ", "0-3", "At the end of a word it is written ς: σοφός. κόσμος is said kozmos."],
+  ["τ", "Τ", "tau", "t", "t as in “stop”, without a puff of breath", "0-1", ""],
   ["υ", "Υ", "upsilon", "y", "u as in French “tu” or German “über”", "0-2", "It looks like u. It is transliterated y: ψυχή is psychē."],
-  ["φ", "Φ", "phi", "ph", "ph as in “phone”", "0-3", ""],
-  ["χ", "Χ", "chi", "ch", "ch as in Scottish “loch”", "0-2", "It looks like x but is ch."],
+  ["φ", "Φ", "phi", "ph", "p with a puff of breath, as in “pot” (never f)", "0-3", ""],
+  ["χ", "Χ", "chi", "ch", "k with a puff of breath, as in “kit”", "0-2", "It looks like x but is ch, an aspirated k."],
   ["ψ", "Ψ", "psi", "ps", "ps as in “lips”", "0-3", "One letter, two sounds."],
-  ["ω", "Ω", "omega", "ō", "o as in “note”, held long", "0-2", "It looks like w but is a vowel, long o."]
+  ["ω", "Ω", "omega", "ō", "a long open o, as in “saw”", "0-2", "It looks like w but is a vowel, long o."]
 ];
 // Look-alikes used as deliberate distractors.
 const CONFUSE = { η: "νε", ν: "υη", υ: "νμ", μ: "υν", ρ: "πφ", π: "ρτ", ω: "οψ", ο: "ωσ", χ: "ξκ", ξ: "ζχ", ζ: "ξδ", φ: "ψθ", ψ: "φω", θ: "φδ", ε: "ησ", γ: "υν", ι: "λτ", λ: "δι", δ: "θλ", κ: "χ", β: "δ", τ: "π", α: "λ", σ: "ο" };
@@ -310,16 +348,16 @@ const CONFUSE = { η: "νε", ν: "υη", υ: "νμ", μ: "υν", ρ: "πφ", π
 // [pair, transliteration, sound]
 const DIPHS = [
   ["αι", "ai", "ai as in “aisle”"],
-  ["ει", "ei", "ei as in “eight”"],
+  ["ει", "ei", "a long close e, as in German “Beet”: one vowel, not a glide"],
   ["οι", "oi", "oi as in “oil”"],
-  ["υι", "ui", "like English “we”"],
+  ["υι", "ui", "ü + i, run together"],
   ["αυ", "au", "ow as in “how”"],
-  ["ευ", "eu", "eh-oo, run together quickly"],
-  ["ηυ", "ēu", "like ευ, with a longer first vowel"],
-  ["ου", "ou", "ou as in “soup”"],
-  ["ᾳ", "āi", "same as α: the small iota is silent"],
-  ["ῃ", "ēi", "same as η: the small iota is silent"],
-  ["ῳ", "ōi", "same as ω: the small iota is silent"]
+  ["ευ", "eu", "e + oo, run together quickly"],
+  ["ηυ", "ēu", "like ευ, with a long open first vowel"],
+  ["ου", "ou", "oo as in “food”: one long vowel"],
+  ["ᾳ", "āi", "long a, then a light i, as in “aisle” drawn out"],
+  ["ῃ", "ēi", "long open e, then a light i"],
+  ["ῳ", "ōi", "long open o, then a light i"]
 ];
 
 const CONCEPTS = [
@@ -331,11 +369,11 @@ const CONCEPTS = [
   { id: "C-eu", prompt: "How is this read?", show: "εὖ", options: ["eu", "heu"], answer: "eu", explain: "Smooth breathing on the diphthong: eu, “well”." },
   { id: "C-rhetor", prompt: "How is this read?", show: "ῥήτωρ", options: ["rhētōr", "rētōr"], answer: "rhētōr", explain: "A word beginning with ρ always has a rough breathing, written rh: rhētōr, “public speaker”." },
   { id: "C-hybris", prompt: "How is this read?", show: "ὕβρις", options: ["hybris", "ybris"], answer: "hybris", explain: "A word beginning with υ always has a rough breathing: hybris." },
-  { id: "C-s-logos", prompt: "Where does the stress fall?", show: "λόγος", options: ["LO-gos", "lo-GOS"], answer: "LO-gos", explain: "The accent is on the first syllable, so the stress is too." },
-  { id: "C-s-anthropos", prompt: "Where does the stress fall?", show: "ἄνθρωπος", options: ["AN-thrō-pos", "an-THRŌ-pos", "an-thrō-POS"], answer: "AN-thrō-pos", explain: "Accent on the first syllable: AN-thrō-pos, “human being”." },
-  { id: "C-s-agathon", prompt: "Where does the stress fall?", show: "ἀγαθόν", options: ["a-ga-THON", "a-GA-thon", "A-ga-thon"], answer: "a-ga-THON", explain: "Accent on the last syllable: a-ga-THON, “good”." },
-  { id: "C-s-sophia", prompt: "Where does the stress fall?", show: "σοφία", options: ["so-PHI-a", "SO-phi-a", "so-phi-A"], answer: "so-PHI-a", explain: "ι and α are not a diphthong, so they are separate syllables: so-PHI-a." },
-  { id: "C-s-polites", prompt: "Where does the stress fall?", show: "πολίτης", options: ["po-LI-tēs", "PO-li-tēs", "po-li-TĒS"], answer: "po-LI-tēs", explain: "Accent on the middle syllable: po-LI-tēs, “citizen”." },
+  { id: "C-s-logos", prompt: "Which syllable is high?", show: "λόγος", options: ["LO-gos", "lo-GOS"], answer: "LO-gos", explain: "The accent is on the first syllable, so the voice rises there." },
+  { id: "C-s-anthropos", prompt: "Which syllable is high?", show: "ἄνθρωπος", options: ["AN-tʰrō-pos", "an-TʰRŌ-pos", "an-tʰrō-POS"], answer: "AN-tʰrō-pos", explain: "Accent on the first syllable: AN-tʰrō-pos, “human being”." },
+  { id: "C-s-agathon", prompt: "Which syllable is high?", show: "ἀγαθόν", options: ["a-ga-TʰON", "a-GA-tʰon", "A-ga-tʰon"], answer: "a-ga-TʰON", explain: "Accent on the last syllable: a-ga-TʰON, “good”." },
+  { id: "C-s-sophia", prompt: "Which syllable is high?", show: "σοφία", options: ["so-PʰI-ā", "SO-pʰi-ā", "so-pʰi-Ā"], answer: "so-PʰI-ā", explain: "ι and α are not a diphthong, so they are separate syllables: so-PʰI-ā." },
+  { id: "C-s-polites", prompt: "Which syllable is high?", show: "πολίτης", options: ["po-LĪ-tēs", "PO-lī-tēs", "po-lī-TĒS"], answer: "po-LĪ-tēs", explain: "Accent on the middle syllable: po-LĪ-tēs, “citizen”. Its ι is long, so the voice rises through it." },
   { id: "C-grave", prompt: "Why are some accents here grave (`)?", show: "ἀρετὴ καὶ σοφία", options: ["A last-syllable acute turns grave when another word follows", "Grave marks a long vowel", "Grave marks the first word of a sentence"], answer: "A last-syllable acute turns grave when another word follows", explain: "ἀρετή becomes ἀρετὴ because καί follows; καί becomes καὶ because σοφία follows." },
   { id: "C-question", prompt: "What does the final mark mean?", show: "τί ἐστιν;", options: ["It ends a question", "It marks a pause, like a semicolon", "It ends a list"], answer: "It ends a question", explain: "τί ἐστιν; is “What is it?”, Socrates’ standard question." },
   { id: "C-raised", prompt: "What does the raised dot mean?", show: "·", options: ["A pause, like a colon or semicolon", "A question", "An abbreviation"], answer: "A pause, like a colon or semicolon", explain: "The raised dot works like an English colon or semicolon." }
@@ -407,11 +445,11 @@ const LESSONS = [
     P(`<p>Greek has 24 letters. The Latin alphabet descends from a form of the Greek one, so several letters already look familiar. These seven look and sound roughly as you would guess.</p>`) +
     letterTable(l => l[5] === "0-1") +
     P(`<p>Learn the lowercase forms first. Printed Greek texts are almost entirely lowercase; capitals mark proper names and the beginnings of paragraphs.</p>
-    <p>Two of these vowels are always short: ε (epsilon) and ο (omicron). The other two, α and ι, can be long or short. You will not need to tell which for some time.</p>
+    <p>Two of these vowels are always short: ε (epsilon) and ο (omicron). The other two, α and ι, can be long or short. A long vowel is held about twice as long as a short one; it does not change its sound. The word lists mark long α, ι and υ with a bar: ā, ī, ȳ.</p>
     <h3>About pronunciation</h3>
-    <p>This course uses the Erasmian pronunciation, the convention in most English-speaking classrooms and the one most teachers and commentaries assume. It does not reconstruct exactly how Plato sounded. Its job is to give every letter a distinct sound so you can hold words in your head.</p>
+    <p>This course uses the reconstructed pronunciation of classical Athens, as set out in W. S. Allen’s <i>Vox Graeca</i>: as close as scholars can get to how Plato and his audience sounded. Many classrooms use a simpler convention called Erasmian. The letters are the same either way; a few sounds differ, and the lessons point them out.</p>
     <p>Say each sound aloud as you practice. At this stage, reading aloud is the most useful single habit.</p>
-    <p>Where you see a round speaker button or a dotted underline, tap to hear the Greek. The voice is a speech synthesizer using this course’s sound values, so it sounds mechanical. Use it to check your reading, not as a model of style.</p>`) },
+    <p>Where you see a round speaker button or a dotted underline, tap to hear the Greek. The voice is an open-source synthetic voice given this course’s sound values and the pitch accent. A few words are human recordings. No one alive is a native speaker, so treat the voice as a guide to the sounds rather than a perfect model. <a href="audio/CREDITS.md">Audio credits</a>.</p>`) },
 
   { id: "0-2", title: "Eight false friends", body: () =>
     P(`<p>These eight letters look like English letters but stand for something else. Most early misreadings come from this group, so it gets its own lesson.</p>`) +
@@ -426,15 +464,16 @@ const LESSONS = [
     letterTable(l => l[5] === "0-3") +
     P(`<p>Sigma has two lowercase forms: σ inside a word and ς at the end. You can see both in σοφός (sophos, wise).</p>
     <p>Three letters stand for two sounds at once: ζ (zd), ξ (ks) and ψ (ps).</p>
-    <p>θ, φ and χ are written th, ph and ch. In this pronunciation they sound as in “thin”, “phone” and Scottish “loch”. In classical Athens they were probably t, p and k with a puff of breath, as in English “top”, “pot” and “kit”. Some books teach that version.</p>
+    <p>θ, φ and χ are written th, ph and ch, but in classical Athens they were t, p and k with a puff of breath, as in English “top”, “pot” and “kit”. The “Said” column writes them tʰ, pʰ, kʰ. Plain τ, π and κ have no puff, as in “stop”, “spot” and “skit”. Hold a hand in front of your mouth: you should feel the difference. Many classrooms say θ, φ, χ as in “thin”, “phone” and “loch”; that came later.</p>
     <p>That completes the alphabet. The Alphabet page lists all 24 letters in order.</p>`) },
 
-  { id: "0-4", title: "Diphthongs and the silent iota", body: () =>
+  { id: "0-4", title: "Diphthongs and the small iota", body: () =>
     P(`<p>A diphthong is two vowels pronounced together as one syllable. Greek has eight common ones, and the second vowel is always ι or υ.</p>`) +
     diphTable(DIPHS.slice(0, 8)) +
     P(`<p>When two vowels do not form one of these pairs, pronounce each separately. In ἰδέα (idea) the ε and α belong to different syllables: i-DE-a.</p>
     <h3>Iota subscript</h3>
-    <p>Sometimes a small iota is written under α, η or ω. In this pronunciation it is silent, so ᾳ sounds just like α. Do not ignore it when reading, though: from Unit 1 on, it will be the only thing that tells some word endings apart.</p>`) +
+    <p>Sometimes a small iota is written under α, η or ω. In Plato’s Athens it was still pronounced, lightly, after the long vowel: ᾳ is āi. It fell silent later, which is why it shrank to a mark under the line. Do not skip it when reading: from Unit 1 on, it will be the only thing that tells some word endings apart.</p>
+    <p>Two pairs are really single long vowels written with two letters: ει is a long close e (German “Beet”) and ου a long oo (“food”).</p>`) +
     diphTable(DIPHS.slice(8), "Letter") },
 
   { id: "0-5", title: "Breathings, accents, punctuation", body: () =>
@@ -442,15 +481,16 @@ const LESSONS = [
     <p>Every word that begins with a vowel or diphthong has a breathing mark over its first vowel. The smooth breathing (ἀ) is silent. The rough breathing (ἁ) adds an h. So ὁδός (road) is hodos, but ἔργον (work) is ergon.</p>
     <p>On a diphthong, the mark sits on the second vowel but belongs to the whole syllable: εὐ is eu, αἱ is hai. A word beginning with ρ or υ always has a rough breathing: ῥήτωρ (rhētōr, speaker), ὕβρις (hybris). With a capital, the mark stands in front of the letter: Ἀθῆναι, Ὅμηρος.</p>
     <h3>Accents</h3>
-    <p>Greek has three accent marks: acute (ά), grave (ὰ) and circumflex (ᾶ). In Plato’s time they marked pitch. Modern readers treat them as stress: put the stress on the syllable with the mark. λόγος is LO-gos; ἀγαθόν is a-ga-THON.</p>
-    <p>The grave appears only on a word’s last syllable, when another word follows directly: ἀρετή on its own, but ἀρετὴ καὶ σοφία (excellence and wisdom).</p>
+    <p>Greek has three accent marks: acute (ά), grave (ὰ) and circumflex (ᾶ). In Plato’s time they marked pitch, not loudness: the voice goes up, a musical interval of about a fifth, on the accented syllable, without making it louder or longer.</p>
+    <p>The acute is a rise. On a short vowel the vowel is simply high: λόγος is LO-gos. On a long vowel the voice rises through it: ψυχή is psȳ-KʰĒ, ending high. The circumflex sits only on long vowels and diphthongs; the voice rises and then falls within the one syllable: νοῦς, Ἀθῆναι (a-TʰĒ-nai). The “Said” column writes the accented syllable in capitals. Listen for the rise rather than for stress.</p>
+    <p>The grave appears only on a word’s last syllable, when another word follows directly: ἀρετή on its own, but ἀρετὴ καὶ σοφία (excellence and wisdom). It means the rise is cancelled, so the syllable stays low.</p>
     <p>You do not need to place accents yourself yet. Practice in this course forgives accent mistakes until the rules are taught, but it always shows the correct form.</p>
     <h3>Punctuation</h3>
     <p>Period and comma work as in English. Two marks differ: ; is a question mark, and a raised dot · works like a colon or semicolon. τί ἐστιν; is “What is it?”, the question Socrates keeps asking.</p>`) },
 
   { id: "0-6", title: "Reading Plato’s vocabulary, part 1", body: () =>
     P(`<p>You know these words from reading Plato in translation. Now read them in Greek. Try sounding each one out before opening the word list.</p>
-    <p>Transliteration follows fixed rules: η is ē, ω is ō, υ is y (but u inside a diphthong), a rough breathing is h, and θ, φ, χ are th, ph, ch. When you type an answer, the bars over ē and ō are optional, and c counts as k.</p>
+    <p>Transliteration follows fixed rules: η is ē, ω is ō, υ is y (but u inside a diphthong), a rough breathing is h, and θ, φ, χ are th, ph, ch (spelling only: they are said tʰ, pʰ, kʰ). When you type an answer, the bars over ē and ō are optional, and c counts as k.</p>
     <h3>Writing Greek</h3>
     <p>The second practice round asks you to write each word with the Greek keyboard. Tap a letter, then any marks it needs: breathing first, then accent. ⇧ makes the next letter a capital. Breathings count; accents are forgiven for now.</p>
     <p>On a computer you can type instead. Letters use the nearest Latin key (q is θ, c is ξ, y is ψ, w is ω, h is η), and the keys ) ( / \\ = | add smooth breathing, rough breathing, acute, grave, circumflex and iota subscript.</p>`) +
@@ -458,7 +498,7 @@ const LESSONS = [
 
   { id: "0-7", title: "Reading Plato’s vocabulary, part 2", body: () =>
     P(`<p>Fifteen more. Two things to watch for.</p>
-    <p>In ἔλεγχος the γ comes before χ, so it sounds n: elenchos.</p>
+    <p>In ἔλεγχος the γ comes before χ, so it sounds n (as in “ink”): elenchos. In μίμησις and πολίτης the ι is long, and in ψυχή the υ: the word list marks them ī and ȳ.</p>
     <p>Proper names take capitals, and a capital vowel carries its breathing in front: Ἀθῆναι. On the keyboard, tap ⇧, then the letter, then its marks.</p>`) +
     wordTable("0-7") }
 ];
@@ -1004,7 +1044,7 @@ function viewAlphabet() {
     <h2>Diphthongs</h2>
     ${diphTable(DIPHS)}
     <h2>Marks</h2>
-    <div class="lesson-body">${P(`<p>Smooth breathing ἀ is silent; rough breathing ἁ adds h. Any accent (ά ὰ ᾶ) marks the stressed syllable. ; is a question mark; · is a colon or semicolon.</p>`)}</div>
+    <div class="lesson-body">${P(`<p>Smooth breathing ἀ is silent; rough breathing ἁ adds h. An acute or circumflex (ά ᾶ) marks the syllable where the voice rises; a grave (ὰ) stays low. ; is a question mark; · is a colon or semicolon.</p>`)}</div>
     <h2>Keyboard</h2>
     <p class="note">Practice writing Greek here. Tap a letter, then its breathing, then its accent.</p>
     <div class="pad">

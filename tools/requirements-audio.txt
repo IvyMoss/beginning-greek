@@ -1,0 +1,11 @@
+# Python packages for tools/attic_voice.py (Python 3.10 or 3.11). Also needs ffmpeg and node.
+torch==2.4.1
+torchaudio==2.4.1
+transformers==4.46.3
+huggingface-hub>=0.25,<0.27
+onnxruntime>=1.17
+numpy>=1.23,<2
+librosa==0.10.2
+soundfile>=0.12
+praat-parselmouth>=0.4.3
+phonemizer>=3.2  # needed to load the aligner's tokenizer (it is not run)
