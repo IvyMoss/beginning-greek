@@ -23,7 +23,17 @@ Options: `--list` prints each clip's key and phones, `--only=lo1-gos,nous2` rebu
 2. `tools/attic_voice.py` has a Piper voice read the IPA, finds each phone with a phoneme recognizer,
    and rewrites the pitch with Praat: low morae level, the accented mora about a fourth to a fifth
    higher.
-3. A file in `tools/recordings/` named after a clip's key (for example `the-os1.mp3`) is used instead
+3. Each clip checks itself. The voice makes up to 8 takes (`ATTIC_TAKES`), a phoneme recognizer listens to
+   each, and the take heard closest to the intended sounds is kept. After the pitch is rewritten, the
+   pitch is measured again to confirm the accented syllable is clearly higher, an acute on a long vowel
+   rises and a circumflex falls. Results go to `tools/audio-report.json`: `sound_errors` is the share of
+   sounds the recognizer heard differently (0 is best), `heard` is what it heard, `pitch` lists any
+   accent problem. The recognizer is unreliable on one-syllable clips (single letters and diphthongs),
+   so high numbers there don't necessarily mean a bad clip.
+4. This voice cannot say h, so the rough breathing is added afterwards as noise shaped like the
+   following vowel (which is what an h is). A stray vowel-like blip the voice sometimes puts before a
+   word is cut.
+5. A file in `tools/recordings/` named after a clip's key (for example `the-os1.mp3`) is used instead
    of the synthetic voice. Put human recordings there, and credit them in `audio/CREDITS.md`.
 
 To try a different Piper voice, set `ATTIC_VOICE` to its path in rhasspy/piper-voices, for example

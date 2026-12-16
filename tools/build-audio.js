@@ -44,4 +44,12 @@ for (const { key } of todo) {
   execFileSync("ffmpeg", ["-y", "-loglevel", "error", "-i", src, "-af", "loudnorm=I=-18:TP=-2,aresample=24000", "-ac", "1", "-b:a", "48k", path.join(out, key + ".mp3")]);
 }
 fs.writeFileSync(path.join(out, "index.js"), "window.GREEK_AUDIO=" + JSON.stringify([...jobs.keys()].sort()) + ";\n");
+// Self-check of each synthetic clip (tools/attic_voice.py): kept in tools/audio-report.json.
+const repPath = path.join(__dirname, "audio-report.json");
+const old = fs.existsSync(repPath) && only.length ? JSON.parse(fs.readFileSync(repPath, "utf8")) : [];
+const fresh = fs.existsSync(path.join(tmp, "report.json")) ? JSON.parse(fs.readFileSync(path.join(tmp, "report.json"), "utf8")) : [];
+const merged = new Map(old.map(r => [r.key, r]));
+for (const r of fresh) merged.set(r.key, r);
+for (const k of recorded.keys()) if (jobs.has(k)) merged.set(k, { key: k, human: true });
+fs.writeFileSync(repPath, JSON.stringify([...merged.values()].filter(r => jobs.has(r.key)).sort((a, b) => a.key < b.key ? -1 : 1), null, 1) + "\n");
 console.error(`${todo.length} clips written to audio/ (${todo.filter(j => recorded.has(j.key)).length} human recordings)`);
