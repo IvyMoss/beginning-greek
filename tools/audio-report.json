@@ -1,0 +1,564 @@
+[
+ {
+  "key": "a",
+  "sound_errors": 0,
+  "heard": "a",
+  "pitch": []
+ },
+ {
+  "key": "a-ee-oo",
+  "sound_errors": 0.67,
+  "heard": "aː ɑ",
+  "pitch": []
+ },
+ {
+  "key": "a-ga-thon1",
+  "sound_errors": 0.17,
+  "heard": "a ɡ a t ʌ n",
+  "pitch": []
+ },
+ {
+  "key": "a-lee1-thei-a",
+  "sound_errors": 0,
+  "heard": "a l e t e a",
+  "pitch": []
+ },
+ {
+  "key": "a-nam1-nee-sis",
+  "sound_errors": 0.11,
+  "heard": "a n a m e s i s",
+  "pitch": []
+ },
+ {
+  "key": "a-po-ri1-aa",
+  "sound_errors": 0.17,
+  "heard": "a p o j a",
+  "pitch": []
+ },
+ {
+  "key": "a-re-tee",
+  "sound_errors": 0.4,
+  "heard": "aː t e",
+  "pitch": []
+ },
+ {
+  "key": "a-re-tee1",
+  "sound_errors": 0.4,
+  "heard": "a t e",
+  "pitch": []
+ },
+ {
+  "key": "a-re-tee_kai_so-phi1-aa",
+  "sound_errors": 0.08,
+  "heard": "a e t e k aɪ s o p i a",
+  "pitch": []
+ },
+ {
+  "key": "a-thee2-nai",
+  "sound_errors": 0,
+  "heard": "a t e n aɪ",
+  "pitch": []
+ },
+ {
+  "key": "a1",
+  "sound_errors": 0,
+  "heard": "a",
+  "pitch": []
+ },
+ {
+  "key": "aa2",
+  "sound_errors": 0,
+  "heard": "a",
+  "pitch": []
+ },
+ {
+  "key": "aai",
+  "sound_errors": 0,
+  "heard": "aɪ",
+  "pitch": []
+ },
+ {
+  "key": "ai",
+  "sound_errors": 0,
+  "heard": "aɪ",
+  "pitch": []
+ },
+ {
+  "key": "an1-ge-los",
+  "sound_errors": 0,
+  "heard": "a n ɡ e l o s",
+  "pitch": []
+ },
+ {
+  "key": "an1-throo-pos",
+  "sound_errors": 0.12,
+  "heard": "a n t e o p o s",
+  "pitch": []
+ },
+ {
+  "key": "at-ti-kee",
+  "sound_errors": 0,
+  "heard": "a t t i k e",
+  "pitch": []
+ },
+ {
+  "key": "au",
+  "sound_errors": 0,
+  "heard": "a u",
+  "pitch": []
+ },
+ {
+  "key": "di-kai-o-sy1-nee",
+  "sound_errors": 0.1,
+  "heard": "d i k e j o s y n e",
+  "pitch": []
+ },
+ {
+  "key": "do1-ksa",
+  "sound_errors": 0,
+  "heard": "d o k s a",
+  "pitch": []
+ },
+ {
+  "key": "e-pis-tee1-mee",
+  "sound_errors": 0,
+  "heard": "e p i s t e m e",
+  "pitch": []
+ },
+ {
+  "key": "e1-len-khos",
+  "sound_errors": 0.14,
+  "heard": "e l i ŋ k oː s",
+  "pitch": []
+ },
+ {
+  "key": "e1-roos",
+  "sound_errors": 0.25,
+  "heard": "e j o s",
+  "pitch": []
+ },
+ {
+  "key": "ee2-thos",
+  "sound_errors": 0,
+  "heard": "e t o s",
+  "pitch": []
+ },
+ {
+  "key": "eei",
+  "sound_errors": 0.5,
+  "heard": "eː",
+  "pitch": []
+ },
+ {
+  "key": "eeu",
+  "sound_errors": 0,
+  "heard": "e u",
+  "pitch": []
+ },
+ {
+  "key": "ei",
+  "sound_errors": 0,
+  "heard": "e",
+  "pitch": []
+ },
+ {
+  "key": "ei-mi1",
+  "sound_errors": 0.33,
+  "heard": "e a iː",
+  "pitch": []
+ },
+ {
+  "key": "ei2-dos",
+  "sound_errors": 0,
+  "heard": "e d o s",
+  "pitch": []
+ },
+ {
+  "key": "er1-gon",
+  "sound_errors": 0.2,
+  "heard": "e ɡ ɔ n",
+  "pitch": []
+ },
+ {
+  "key": "es-tin",
+  "sound_errors": 0,
+  "heard": "e s t i n",
+  "pitch": []
+ },
+ {
+  "key": "eu",
+  "sound_errors": 0,
+  "heard": "e uː",
+  "pitch": []
+ },
+ {
+  "key": "eu-dai-mo-ni1-aa",
+  "sound_errors": 0.3,
+  "heard": "e d e m o n i a",
+  "pitch": []
+ },
+ {
+  "key": "eu2",
+  "sound_errors": 0.5,
+  "heard": "eɪ",
+  "pitch": []
+ },
+ {
+  "key": "gloot2-ta",
+  "sound_errors": 0,
+  "heard": "ɡ l o t t a",
+  "pitch": []
+ },
+ {
+  "key": "gram1-ma-ta",
+  "sound_errors": 0.14,
+  "heard": "ɡ a m a t a",
+  "pitch": []
+ },
+ {
+  "key": "ha",
+  "sound_errors": 0,
+  "heard": "a",
+  "pitch": []
+ },
+ {
+  "key": "hai",
+  "sound_errors": 0,
+  "heard": "aɪ",
+  "pitch": []
+ },
+ {
+  "key": "hai2-ma",
+  "sound_errors": 0.5,
+  "heard": "a n aː",
+  "pitch": []
+ },
+ {
+  "key": "ho-dos1",
+  "sound_errors": 0,
+  "heard": "o d o s s",
+  "pitch": []
+ },
+ {
+  "key": "ho1-mee-ros",
+  "sound_errors": 0.33,
+  "heard": "oː m e u s",
+  "pitch": []
+ },
+ {
+  "key": "hy1-bris",
+  "sound_errors": 0.2,
+  "heard": "y b iː s",
+  "pitch": []
+ },
+ {
+  "key": "i-de1-aa",
+  "sound_errors": 0,
+  "heard": "i d e a",
+  "pitch": []
+ },
+ {
+  "key": "ka-lon1",
+  "sound_errors": 0,
+  "heard": "k a l ɔ n",
+  "pitch": []
+ },
+ {
+  "key": "kai",
+  "sound_errors": 0.33,
+  "heard": "k eɪ",
+  "pitch": []
+ },
+ {
+  "key": "kai1",
+  "human": true
+ },
+ {
+  "key": "koz1-mos",
+  "sound_errors": 0,
+  "heard": "k o z m oː s s",
+  "pitch": []
+ },
+ {
+  "key": "letter-alpha",
+  "sound_errors": 0,
+  "heard": "a | a l p a",
+  "pitch": []
+ },
+ {
+  "key": "letter-beta",
+  "sound_errors": 0.5,
+  "heard": "a | b ɛ t a",
+  "pitch": []
+ },
+ {
+  "key": "letter-chi",
+  "sound_errors": 0,
+  "heard": "k a | k i",
+  "pitch": []
+ },
+ {
+  "key": "letter-delta",
+  "sound_errors": 0.2,
+  "heard": "d a | n e l t a",
+  "pitch": []
+ },
+ {
+  "key": "letter-epsilon",
+  "sound_errors": 0.14,
+  "heard": "e | e p s i o l o n",
+  "pitch": []
+ },
+ {
+  "key": "letter-eta",
+  "sound_errors": 0,
+  "heard": "eː | e t a",
+  "pitch": []
+ },
+ {
+  "key": "letter-gamma",
+  "sound_errors": 1,
+  "heard": "k e | m aː",
+  "pitch": []
+ },
+ {
+  "key": "letter-iota",
+  "sound_errors": 0.25,
+  "heard": "i | i a t a",
+  "pitch": []
+ },
+ {
+  "key": "letter-kappa",
+  "sound_errors": 0.5,
+  "heard": "aː | p a",
+  "pitch": []
+ },
+ {
+  "key": "letter-lambda",
+  "sound_errors": 0,
+  "heard": "l aː | l a m b d a",
+  "pitch": []
+ },
+ {
+  "key": "letter-mu",
+  "sound_errors": 1,
+  "heard": "aː | ð iː",
+  "pitch": []
+ },
+ {
+  "key": "letter-nu",
+  "sound_errors": 1,
+  "heard": "eː | ",
+  "pitch": []
+ },
+ {
+  "key": "letter-omega",
+  "sound_errors": 1,
+  "heard": "aː | ɔ a m eː ɡ a",
+  "pitch": []
+ },
+ {
+  "key": "letter-omicron",
+  "sound_errors": 1,
+  "heard": " | o m j a k o n",
+  "pitch": []
+ },
+ {
+  "key": "letter-phi",
+  "sound_errors": 0.5,
+  "heard": "aː | p iː",
+  "pitch": []
+ },
+ {
+  "key": "letter-pi",
+  "sound_errors": 0.5,
+  "heard": "aː | p i",
+  "pitch": []
+ },
+ {
+  "key": "letter-psi",
+  "sound_errors": 0.67,
+  "heard": "z aː | p s i",
+  "pitch": []
+ },
+ {
+  "key": "letter-rho",
+  "sound_errors": 1,
+  "heard": "aː | ɑ aː",
+  "pitch": []
+ },
+ {
+  "key": "letter-sigma",
+  "sound_errors": 1,
+  "heard": "t ɛ | s i ɡ m a",
+  "pitch": []
+ },
+ {
+  "key": "letter-tau",
+  "sound_errors": 0.5,
+  "heard": "t e | t aʊ",
+  "pitch": []
+ },
+ {
+  "key": "letter-theta",
+  "sound_errors": 0,
+  "heard": "t a | t eː t a",
+  "pitch": []
+ },
+ {
+  "key": "letter-upsilon",
+  "sound_errors": 1,
+  "heard": "e | y p s i l ɔ n",
+  "pitch": []
+ },
+ {
+  "key": "letter-xi",
+  "sound_errors": 0.33,
+  "heard": "k s ɛ | k s i",
+  "pitch": []
+ },
+ {
+  "key": "letter-zeta",
+  "sound_errors": 0.33,
+  "heard": "d a | z e t a",
+  "pitch": []
+ },
+ {
+  "key": "lo1-gos",
+  "sound_errors": 0,
+  "heard": "l o ɡ o s",
+  "pitch": []
+ },
+ {
+  "key": "me1-tho-dos",
+  "sound_errors": 0,
+  "heard": "m e t o d o s",
+  "pitch": []
+ },
+ {
+  "key": "mi",
+  "sound_errors": 0.5,
+  "heard": "i",
+  "pitch": []
+ },
+ {
+  "key": "mii1-mee-sis",
+  "sound_errors": 0,
+  "heard": "m iː m e s i s",
+  "pitch": []
+ },
+ {
+  "key": "nous2",
+  "sound_errors": 0,
+  "heard": "n u s",
+  "pitch": []
+ },
+ {
+  "key": "oi",
+  "sound_errors": 0.5,
+  "heard": "ʌ j",
+  "pitch": []
+ },
+ {
+  "key": "ooi",
+  "sound_errors": 1,
+  "heard": "aː",
+  "pitch": []
+ },
+ {
+  "key": "ou",
+  "sound_errors": 0,
+  "heard": "u5",
+  "pitch": []
+ },
+ {
+  "key": "phi-lo-so-phi1-aa",
+  "sound_errors": 0.11,
+  "heard": "s i l o s o p i a",
+  "pitch": []
+ },
+ {
+  "key": "phy1-sis",
+  "human": true
+ },
+ {
+  "key": "pla1-toon",
+  "sound_errors": 0,
+  "heard": "p l a t o n",
+  "pitch": []
+ },
+ {
+  "key": "po-lii1-tees",
+  "sound_errors": 0,
+  "heard": "p o l i t e s",
+  "pitch": []
+ },
+ {
+  "key": "po1-lis",
+  "sound_errors": 0,
+  "heard": "p o l i s",
+  "pitch": []
+ },
+ {
+  "key": "psyy-khee1",
+  "human": true
+ },
+ {
+  "key": "rhee1-toor",
+  "sound_errors": 0.6,
+  "heard": "r i t a",
+  "pitch": []
+ },
+ {
+  "key": "so-phi1-aa",
+  "sound_errors": 0,
+  "heard": "s o p i a",
+  "pitch": []
+ },
+ {
+  "key": "so-phos1",
+  "sound_errors": 0.2,
+  "heard": "s ʊ p oː s",
+  "pitch": []
+ },
+ {
+  "key": "soo-kra1-tees",
+  "sound_errors": 0.25,
+  "heard": "s o k e t e s",
+  "pitch": []
+ },
+ {
+  "key": "ta",
+  "sound_errors": 0.5,
+  "heard": "t ɛ",
+  "pitch": []
+ },
+ {
+  "key": "tekh1-nee",
+  "sound_errors": 0,
+  "heard": "t eː k n eː",
+  "pitch": []
+ },
+ {
+  "key": "the-os1",
+  "human": true
+ },
+ {
+  "key": "ti1",
+  "sound_errors": 0,
+  "heard": "t i",
+  "pitch": []
+ },
+ {
+  "key": "ti1_es-tin",
+  "sound_errors": 0,
+  "heard": "t i e s t i n",
+  "pitch": []
+ },
+ {
+  "key": "yi",
+  "sound_errors": 0.5,
+  "heard": "i",
+  "pitch": []
+ }
+]
